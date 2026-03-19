@@ -43,7 +43,7 @@
             <label>Batch</label>
             <select formControlName="batch">
               <option value="">Select Batch</option>
-              <option *ngFor="let loc of locations" [value]="loc.location_Name">{{ loc.location_Name }}</option>
+              <option *ngFor="let loc of locations" [value]="loc.location_name">{{ loc.location_name }}</option>
             </select>
           </div>
           <div class="form-group">

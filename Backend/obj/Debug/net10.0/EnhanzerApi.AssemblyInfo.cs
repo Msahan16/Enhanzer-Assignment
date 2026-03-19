@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EnhanzerApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+719998917fdf3623f429518926d574cbebe9eb7b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0ca07d55089e7b77369d8a53ee3ca0adea8f6bb2")]
 [assembly: System.Reflection.AssemblyProductAttribute("EnhanzerApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EnhanzerApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
