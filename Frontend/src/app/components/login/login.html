@@ -1,0 +1,21 @@
+<div class="login-container">
+  <div class="login-card">
+    <h1 class="login-title">Hi</h1>
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="input-group">
+        <span class="icon">&#9993;</span>
+        <input type="email" placeholder="Email*" formControlName="email">
+      </div>
+      <div class="input-group">
+        <span class="icon">&#128273;</span>
+        <input [type]="showPassword ? 'text' : 'password'" placeholder="Password*" formControlName="password">
+        <span class="toggle-password" (click)="togglePassword()">
+          <span *ngIf="showPassword">&#128065;</span>
+          <span *ngIf="!showPassword">&#128064;</span>
+        </span>
+      </div>
+      <button type="submit" [disabled]="loginForm.invalid" class="login-btn">LOGIN</button>
+      <div *ngIf="error" class="error-msg">{{ error }}</div>
+    </form>
+  </div>
+</div>

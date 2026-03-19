@@ -1,0 +1,138 @@
+<div class="purchase-container">
+  <div class="header">
+    <div class="title-section">
+      <span class="info-icon">&#9432;</span>
+      <div class="title-text">
+        <h2>Purchase Bill</h2>
+        <p>Enter Information for the Purchase Bill</p>
+      </div>
+    </div>
+    <div class="action-icons">
+      <span class="icon">&#8635;</span>
+      <span class="icon">&#10010;</span>
+      <span class="icon check" (click)="submit()">&checkmark;</span>
+      <span class="icon close" (click)="logout()">&#10006;</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <span class="tab">Header</span>
+    <span class="tab active">Details</span>
+    <span class="tab">Notes</span>
+    <span class="tab">Documents</span>
+  </div>
+
+  <div class="main-content">
+    <div class="form-section">
+      <div class="sub-tabs">
+        <span class="sub-tab active">Items</span>
+        <span class="sub-tab">Accounts</span>
+        <span class="sub-tab">Taxes</span>
+      </div>
+
+      <form [formGroup]="billForm" (ngSubmit)="addItem()">
+        <div class="form-row">
+          <div class="form-group autocomplete">
+            <label>Item*</label>
+            <input type="text" formControlName="item" list="itemsList" (change)="onItemChange()">
+            <datalist id="itemsList">
+              <option *ngFor="let item of items" [value]="item"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label>Batch</label>
+            <select formControlName="batch">
+              <option value="">Select Batch</option>
+              <option *ngFor="let loc of locations" [value]="loc.location_Name">{{ loc.location_Name }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Standard Cost</label>
+            <input type="number" formControlName="standardCost" (input)="updateTotals()">
+          </div>
+          <div class="form-group">
+            <label>Standard Price</label>
+            <input type="number" formControlName="standardPrice" (input)="updateTotals()">
+          </div>
+          <div class="form-group">
+            <label>Margin</label>
+            <input type="number" readonly [value]="calculateMargin()">
+          </div>
+          <div class="form-group">
+            <label>Qty</label>
+            <input type="number" formControlName="qty" (input)="updateTotals()">
+          </div>
+        </div>
+
+        <div class="form-row mt-3">
+          <div class="form-group">
+            <label>Discount%</label>
+            <input type="number" formControlName="discount" (input)="updateTotals()">
+          </div>
+          <div class="form-group">
+            <label>Total Cost</label>
+            <input type="number" readonly formControlName="totalCost">
+          </div>
+          <div class="form-group">
+            <label>Total Selling</label>
+            <input type="number" readonly formControlName="totalSelling">
+          </div>
+          <button type="submit" class="add-btn" [disabled]="billForm.invalid">Add +</button>
+        </div>
+      </form>
+
+      <div class="table-container mt-4">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Batch</th>
+              <th>Standard Cost</th>
+              <th>Standard Price</th>
+              <th>Qty</th>
+              <th>Discount%</th>
+              <th>Total Cost</th>
+              <th>Total Selling</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of tableData; let i = index">
+              <td>{{ row.item }}</td>
+              <td>{{ row.batch }}</td>
+              <td>{{ row.standardCost | number:'1.2-2' }}</td>
+              <td>{{ row.standardPrice | number:'1.2-2' }}</td>
+              <td>{{ row.qty }}</td>
+              <td>{{ row.discount }}%</td>
+              <td>{{ row.totalCost | number:'1.2-2' }}</td>
+              <td>{{ row.totalSelling | number:'1.2-2' }}</td>
+              <td><button class="delete-btn" (click)="removeItem(i)">Remove</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="summary-sidebar">
+      <div class="summary-card">
+        <h3>Summary</h3>
+        <div class="summary-section">
+          <p>Item Summary <span class="info-icon-small">&#9432;</span></p>
+          <div class="summary-row">
+            <span>Total Items</span>
+            <span>{{ totalItems }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Total Qty</span>
+            <span>{{ totalQty }}</span>
+          </div>
+        </div>
+        <!-- Financial Summary can be added if needed, but the screenshot focus was on Item Summary -->
+      </div>
+      <div class="net-total text-center">
+        <p>Net Total</p>
+        <h3>Rs. {{ netTotal | number:'1.2-2' }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
