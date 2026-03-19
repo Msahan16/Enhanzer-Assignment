@@ -23,16 +23,16 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
     {
-        var externalRequest = new
+        var externalRequest = new Dictionary<string, object>
         {
-            API_Action = "GetLoginData",
-            Device_Id = "D001",
-            Sync_Time = "",
-            Company_Code = loginDto.Username,
-            API_Body = new
+            ["API_Action"] = "GetLoginData",
+            ["Device_Id"] = "D001",
+            ["Sync_Time"] = "",
+            ["Company_Code"] = loginDto.Username,
+            ["API_Body"] = new Dictionary<string, string>
             {
-                Username = loginDto.Username,
-                Pw = loginDto.Password
+                ["Username"] = loginDto.Username,
+                ["Pw"] = loginDto.Password
             }
         };
 
@@ -44,34 +44,55 @@ public class AuthController : ControllerBase
         }
 
         var content = await response.Content.ReadAsStringAsync();
-        // The API returns a JSON that might have User_Locations directly or wrapped.
-        // Let's assume it might be complex or direct.
-        
+        Console.WriteLine($"[DEBUG] RAW API Response: {content}");
+
         using var jsonDoc = JsonDocument.Parse(content);
         var root = jsonDoc.RootElement;
 
-        // Check for User_Locations in the response.
-        if (root.TryGetProperty("User_Locations", out var locationsElement) && locationsElement.ValueKind == JsonValueKind.Array)
+        // Check Status_Code - 200 means success
+        if (!root.TryGetProperty("Status_Code", out var statusCode) || statusCode.GetInt32() != 200)
         {
-            var userLocations = locationsElement.Deserialize<List<LocationDetail>>();
+            Console.WriteLine($"[DEBUG] Login returned non-200 Status_Code: {statusCode}");
+            return Unauthorized(new { success = false, message = "Login failed. Invalid credentials." });
+        }
 
-            if (userLocations != null && userLocations.Any())
+        // Response_Body is an array; User_Locations is inside Response_Body[0]
+        if (!root.TryGetProperty("Response_Body", out var responseBody) || responseBody.ValueKind != JsonValueKind.Array)
+        {
+            return Unauthorized(new { success = false, message = "Unexpected API response format." });
+        }
+
+        var firstUser = responseBody.EnumerateArray().FirstOrDefault();
+        if (firstUser.ValueKind == JsonValueKind.Undefined)
+        {
+            return Unauthorized(new { success = false, message = "No user data returned." });
+        }
+
+        if (!firstUser.TryGetProperty("User_Locations", out var locationsElement) || locationsElement.ValueKind != JsonValueKind.Array)
+        {
+            return Unauthorized(new { success = false, message = "No locations found for user." });
+        }
+
+        var userLocations = new List<LocationDetail>();
+        foreach (var loc in locationsElement.EnumerateArray())
+        {
+            if (loc.TryGetProperty("Location_Code", out var code) && loc.TryGetProperty("Location_Name", out var name))
             {
-                // Task: Create a new SQL database (ensure it exists) and table
-                await _context.Database.EnsureCreatedAsync();
-
-                // Clear existing locations first? Or just add/update?
-                // The prompt says "save the User_Locations list into this table".
-                // I'll clear and refill for this sample.
-                _context.Location_Details.RemoveRange(_context.Location_Details);
-                await _context.Location_Details.AddRangeAsync(userLocations);
-                await _context.SaveChangesAsync();
-
-                return Ok(new { success = true, locations = userLocations });
+                userLocations.Add(new LocationDetail
+                {
+                    Location_Code = code.GetString() ?? "",
+                    Location_Name = name.GetString() ?? ""
+                });
             }
         }
 
-        return Unauthorized("No locations found or login invalid.");
+        Console.WriteLine($"[DEBUG] Found {userLocations.Count} locations.");
+
+        _context.Location_Details.RemoveRange(_context.Location_Details);
+        await _context.Location_Details.AddRangeAsync(userLocations);
+        await _context.SaveChangesAsync();
+
+        return Ok(new { success = true, locations = userLocations });
     }
 
     [HttpGet("locations")]

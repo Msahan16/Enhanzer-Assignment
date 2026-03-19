@@ -50,13 +50,9 @@
               "target": "Package",
               "version": "[10.0.4, )"
             },
-            "Microsoft.EntityFrameworkCore.Design": {
+            "Pomelo.EntityFrameworkCore.MySql": {
               "target": "Package",
-              "version": "[10.0.5, )"
-            },
-            "Microsoft.EntityFrameworkCore.Sqlite": {
-              "target": "Package",
-              "version": "[10.0.5, )"
+              "version": "[9.0.0, )"
             }
           },
           "imports": [

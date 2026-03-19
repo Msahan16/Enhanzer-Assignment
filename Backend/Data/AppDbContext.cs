@@ -13,6 +13,13 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<LocationDetail>().HasKey(l => l.Location_Code);
+        modelBuilder.Entity<LocationDetail>(entity =>
+        {
+            entity.ToTable("Location_Details");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
+            entity.Property(e => e.Location_Code).HasColumnName("location_code").HasMaxLength(50);
+            entity.Property(e => e.Location_Name).HasColumnName("location_name").HasMaxLength(100);
+        });
     }
 }

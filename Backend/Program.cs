@@ -7,9 +7,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpClient(); // Add HttpClient
 
-// Configure SQLite DB
+// Configure MySQL DB (using Pomelo)
+var connectionString = "Server=localhost;Port=3306;Database=enhanzer_db;User=root;Password=12345;";
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=enhanzer.db"));
+    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
 // Configure CORS for Angular
 builder.Services.AddCors(options =>

@@ -2,7 +2,9 @@ namespace EnhanzerApi.Models;
 
 public class LoginDto
 {
+    [System.Text.Json.Serialization.JsonPropertyName("username")]
     public string Username { get; set; } = string.Empty;
+    [System.Text.Json.Serialization.JsonPropertyName("password")]
     public string Password { get; set; } = string.Empty;
 }
 
